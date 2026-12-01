@@ -61,8 +61,21 @@ test("맞는 키로 로그인 → 게임 목록 → 로그아웃", async ({ page
   await expect(order.locator("li").first()).toContainText("어두운 집");
   await page.getByRole("button", { name: "등대지기 위로" }).click();
   await expect(order.locator("li").first()).toContainText("등대지기");
+  // 끌어다 놓기로도 옮긴다 (미리보기 1위도 바로 바뀐다)
+  await order.locator("li").nth(1).dragTo(order.locator("li").first());
+  await expect(order.locator("li").first()).toContainText("어두운 집");
+  const preview = page.getByRole("region", { name: "메인 미리보기" });
+  await expect(preview.getByText("1. 어두운 집")).toBeVisible();
+  await expect(page.getByText("저장하지 않은 변경이 있어요")).toHaveCount(0);
+  await order.locator("li").nth(1).dragTo(order.locator("li").first());
+  await expect(preview.getByText("1. 등대지기")).toBeVisible();
+  await expect(page.getByText("저장하지 않은 변경이 있어요")).toBeVisible();
   await page.getByRole("button", { name: "순서 저장" }).click();
   await expect(page.getByRole("status")).toContainText("순서를 저장했어요");
+
+  // 오늘의 게임 후보 목록에서 바로 삭제
+  const dailyList = page.locator("ul").filter({ hasText: "찾아온 사람을 모두 기억하는 집" });
+  await expect(dailyList.getByRole("button", { name: "삭제" })).toBeVisible();
 
   await page.getByRole("button", { name: "로그아웃" }).click();
   await expect(page).toHaveURL("/admin/login");

@@ -140,6 +140,8 @@ export interface TrendingPin {
   auto: boolean;
   /** 고정 게임끼리의 순서 (작을수록 앞). 정하지 않았으면 null. 백엔드 배포 전 응답에는 없다 */
   order?: number | null;
+  /** 미리보기용 대표 이미지. 없거나 백엔드 배포 전이면 없음 */
+  headerImageUrl?: string | null;
 }
 
 /** 사이트 "지금 뜨는"과 같은 순서 (정한 순서 → 순서 없는 게임) */

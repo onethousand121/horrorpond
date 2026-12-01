@@ -176,7 +176,7 @@ public class CurationService {
         return gameRepository.findByTrendingOverrideOrderByIdAsc(TrendingOverride.PINNED).stream()
                 .sorted(Comparator.comparing(Game::getTrendingPinOrder, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(game -> new TrendingPin(game.getId(), game.getTitle(), game.isTrendingAuto(),
-                        game.getTrendingPinOrder()))
+                        game.getTrendingPinOrder(), game.getHeaderImageUrl()))
                 .toList();
     }
 
@@ -202,7 +202,10 @@ public class CurationService {
     }
 
     /** @param order 고정 게임끼리의 순서 (작을수록 앞). 정하지 않았으면 null */
-    public record TrendingPin(Long id, String title, boolean auto, Integer order) {
+    /**
+     * @param headerImageUrl 관리 화면 미리보기용 대표 이미지. 없으면 null
+     */
+    public record TrendingPin(Long id, String title, boolean auto, Integer order, String headerImageUrl) {
     }
 
     public AdminGameResponse hide(Long gameId) {
