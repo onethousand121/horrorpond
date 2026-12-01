@@ -411,8 +411,8 @@ async function handleAdmin(req, res, path, query) {
   }
   if (req.method === "GET" && path === "/api/admin/games/trending-pins") {
     return send(res, 200, [
-      { id: 1, title: "어두운 집", auto: false, order: 0 },
-      { id: 6, title: "등대지기", auto: true, order: null },
+      { id: 1, title: "어두운 집", auto: false, order: 0, headerImageUrl: null },
+      { id: 6, title: "등대지기", auto: true, order: null, headerImageUrl: null },
     ]);
   }
   if (req.method === "PUT" && path === "/api/admin/games/trending-pins/order") return send(res, 200, []);

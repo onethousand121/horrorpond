@@ -257,7 +257,9 @@ class AdminCurationApiTest {
                 .andExpect(jsonPath("$.showable").value(false));
         mvc.perform(get("/api/games/daily-pick")).andExpect(jsonPath("$.source").value("PICK"));
 
-        // 공개하면 후보가 나온다 (개발사 제공 표시, 영어 소개가 있으면 영어 화면에 영어)
+        // 공개하면 후보가 무작위 대상에 들어간다. 추천 글을 내려 후보만 남겨 결과를 확정한다
+        // (개발사 제공 표시, 영어 소개가 있으면 영어 화면에 영어)
+        mvc.perform(admin(post("/api/admin/games/{id}/article/unpublish", pick))).andExpect(status().isOk());
         mvc.perform(admin(post("/api/admin/games/{id}/publish", hidden))).andExpect(status().isOk());
         mvc.perform(admin(put("/api/admin/games/{id}/daily-pick", hidden))
                         .contentType(MediaType.APPLICATION_JSON)

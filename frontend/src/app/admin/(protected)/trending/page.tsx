@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getDailyPicks, getTrendingPins } from "@/lib/admin/api";
 import { ImportForm } from "./ImportForm";
 import { PinOrderEditor } from "./PinOrderEditor";
+import { ActionButton } from "../components/ActionButton";
+import { removeDailyPickAction } from "../actions";
 
 export const metadata: Metadata = { title: "지금 뜨는 조사 반영" };
 
@@ -33,8 +35,9 @@ export default async function TrendingImportPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-bold">오늘의 게임 후보 ({dailyPicks.length})</h2>
         <p className="text-sm text-muted">
-          메인 &quot;오늘의 게임&quot;에 등록 순서대로 하루씩 돌아가요. 날짜를 고정한 게임은 그날 먼저 나오고, 그날이 오기 전에는
-          순서에서 빠져요. 후보 등록·수정은 각 게임 관리 화면에서 해요. 후보가 없으면 주인장 추천 게임에서 골라요.
+          날짜를 고정한 게임은 그날 나와요. 고정이 없는 날은 후보와 주인장 게임(추천·후기·주인장 영상) 중에서 하루 단위로
+          무작위로 골라요. 후보는 주인장 게임보다 5배 자주 뽑히고, 이틀 연속 같은 게임은 나오지 않아요. 후보 등록·수정은 각 게임
+          관리 화면에서 해요.
         </p>
         {dailyPicks.length === 0 ? (
           <p className="text-sm text-muted">아직 후보가 없어요.</p>
@@ -49,6 +52,16 @@ export default async function TrendingImportPage() {
                 {pick.sponsored && <span className="rounded bg-surface-2 px-1.5 text-xs">개발사 제공</span>}
                 {pick.featuredOn && <span className="rounded bg-surface-2 px-1.5 text-xs">{pick.featuredOn} 고정</span>}
                 {!pick.showable && <span className="text-xs text-amber-400">사이트에 안 보임 (공개 필요)</span>}
+                <span className="ml-auto">
+                  <ActionButton
+                    action={removeDailyPickAction}
+                    gameId={pick.gameId}
+                    label="삭제"
+                    pendingLabel="삭제 중…"
+                    variant="danger"
+                    confirmMessage={`${pick.title ?? "이 게임"}을(를) 오늘의 게임 후보에서 뺄까요?`}
+                  />
+                </span>
               </li>
             ))}
           </ul>
