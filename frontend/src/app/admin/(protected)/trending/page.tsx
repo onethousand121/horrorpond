@@ -21,9 +21,10 @@ export default async function TrendingImportPage() {
         </Link>
         <h1 className="text-xl font-bold">지금 뜨는 조사 반영</h1>
         <p className="text-sm text-muted">
-          매주 Perplexity가 보낸 결과(JSON)를 그대로 붙여 넣고 반영하기를 누르세요. 게임을 찾아 &quot;지금 뜨는&quot;에 고정하고,
+          매주 조사 결과(JSON)를 그대로 붙여 넣고 반영하기를 누르세요. 게임을 찾아 &quot;지금 뜨는&quot;에 고정하고,
           사이트에 없는 게임은 추가하고, 내 영상이 없는 게임에는 참고 영상을 붙여요. 지난주에 자동으로 고정한 게임 중
-          이번 결과에 없는 건 고정을 풀어요(결과가 5개 이상일 때만, 직접 고정한 게임은 그대로).
+          이번 결과에 없는 건 고정을 풀어요(결과가 5개 이상일 때만, 직접 고정한 게임은 그대로). 고정 순서는 결과 순서대로
+          정하고(결과에 없는 고정 게임은 그 뒤), 반영 후 아래 &quot;고정 순서&quot;에서 바꿀 수 있어요.
         </p>
       </div>
       <ImportForm />

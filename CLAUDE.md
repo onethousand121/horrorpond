@@ -35,8 +35,9 @@
   기록 없는 게임은 빠짐. 상위 5개 태그에 Horror 계열 필요(DB 함수 horror_in_top_tags, itch는 예외).
   큐레이터 조정 game.trending_override: PINNED(맨 앞) / EXCLUDED(제외) — 관리 화면 "지금 뜨는" 칸.
   고정 게임끼리는 game.trending_pin_order 순(관리 화면 /admin/trending "고정 순서", PUT trending-pins/order), 순서 없는 고정 게임은 그 뒤
-  매주 반영: Perplexity 조사 JSON을 관리 화면 /admin/trending에 붙여넣기 → 서버 액션이 lookup(appid·itch 주소)·추가·
-  고정(trending_auto=true)·참고 영상(oEmbed 확인)·지난주 자동 고정 해제(결과 5개 이상일 때, 관리자 고정은 유지)
+  매주 반영: 조사 JSON(Claude 예약 작업 + YouTube Data API, docs/HANDOFF.md)을 관리 화면 /admin/trending에 붙여넣기 → 서버 액션이 lookup(appid·itch 주소)·추가·
+  고정(trending_auto=true)·참고 영상(oEmbed 확인)·지난주 자동 고정 해제(결과 5개 이상일 때, 관리자 고정은 유지)·
+  고정 순서를 결과 순서로(결과에 없는 고정 게임은 그 뒤, 이후 "고정 순서"에서 수정)
 - 오늘의 게임(메인 "지금 뜨는" 아래 큰 카드 1개): daily_pick_candidate(게임당 1행, 한 줄 소개 필수·영어 소개·개발사 제공·날짜 고정 선택).
   오늘(한국) 날짜 고정 후보 → 없으면 후보(고정 없음 또는 지난 날짜) + 주인장 게임(keeper=true: 추천·후기·주인장 영상) 중 날짜 기준 가중치 무작위
   (후보 가중치 5, 하루 동안 고정, 이틀 연속 같은 게임 금지).
