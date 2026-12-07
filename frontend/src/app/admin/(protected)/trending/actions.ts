@@ -106,13 +106,41 @@ async function applyAll(research: ReturnType<typeof parseResearch>, rows: Import
     unpinNote = ` 결과가 ${research.games.length}개뿐이라 지난주 고정은 그대로 뒀어요.`;
   }
 
+  const orderNote = await orderPinsByResearch(rows, progress);
+
   return {
     ok: true,
-    message: `${research.games.length}개 처리했어요.${unpinNote}`,
+    message: `${research.games.length}개 처리했어요.${unpinNote}${orderNote}`,
     rows,
     reviewQueue: research.reviewQueue,
     warnings: research.warnings,
   };
+}
+
+/**
+ * 고정 순서를 조사 결과 순서(1위부터)로 정한다. 결과에 없는 고정 게임(직접 고정 등)은 지금 순서대로 그 뒤에 둔다.
+ * 반영 후 "고정 순서"에서 손으로 다시 바꿀 수 있다. 순서 저장이 실패해도 반영 결과는 그대로 둔다
+ */
+async function orderPinsByResearch(rows: ImportRow[], progress: Progress): Promise<string> {
+  const ranked: number[] = [];
+  for (const row of rows) {
+    if ((row.action === "고정" || row.action === "고정 유지") && row.gameId !== null && !ranked.includes(row.gameId)) {
+      ranked.push(row.gameId);
+    }
+  }
+  if (ranked.length === 0) return "";
+  try {
+    const pins = await getTrendingPins();
+    const pinned = new Set(pins.map((pin) => pin.id));
+    const head = ranked.filter((id) => pinned.has(id));
+    const rest = pins.map((pin) => pin.id).filter((id) => !head.includes(id));
+    await reorderTrendingPins([...head, ...rest]);
+    progress.changed = true;
+    return ` 고정 순서를 결과 순서(1~${head.length}위)로 정했어요. 아래 "고정 순서"에서 바꿀 수 있어요.`;
+  } catch (e) {
+    if (!(e instanceof AdminApiError)) throw e;
+    return ` 고정 순서는 정하지 못했어요(${e.message}). 아래 "고정 순서"에서 직접 정해 주세요.`;
+  }
 }
 
 async function applyGame(game: ResearchGame, progress: Progress): Promise<ImportRow> {

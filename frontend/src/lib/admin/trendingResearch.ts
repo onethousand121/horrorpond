@@ -1,5 +1,5 @@
 /**
- * 매주 Perplexity 조사 결과(JSON)를 읽는다. 형식은 관리 화면 "지금 뜨는 조사 반영"에 적힌 프롬프트와 같다.
+ * 매주 조사 결과(JSON, Claude 예약 작업)를 읽는다. 형식은 관리 화면 "지금 뜨는 조사 반영"에 적힌 프롬프트와 같다.
  * 모델 출력이라 코드펜스·앞뒤 설명이 붙어 와도 첫 "{"부터 마지막 "}"까지를 JSON으로 본다.
  */
 
@@ -55,7 +55,7 @@ const text = (value: unknown): string | null =>
 export function parseResearch(raw: string): ResearchResult {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("JSON을 찾지 못했어요. Perplexity 결과 전체를 붙여 넣어 주세요.");
+  if (start < 0 || end <= start) throw new Error("JSON을 찾지 못했어요. 조사 결과 전체를 붙여 넣어 주세요.");
   let data: unknown;
   try {
     data = JSON.parse(raw.slice(start, end + 1));

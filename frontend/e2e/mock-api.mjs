@@ -415,7 +415,12 @@ async function handleAdmin(req, res, path, query) {
       { id: 6, title: "등대지기", auto: true, order: null, headerImageUrl: null },
     ]);
   }
-  if (req.method === "PUT" && path === "/api/admin/games/trending-pins/order") return send(res, 200, []);
+  if (req.method === "PUT" && path === "/api/admin/games/trending-pins/order") {
+    // 조사 반영이 정한 순서를 테스트가 확인할 수 있게 요청 본문을 남긴다
+    const recorded = requests.findLast((r) => r.path === path && r.body === undefined);
+    if (recorded) recorded.body = body;
+    return send(res, 200, []);
+  }
   if (req.method === "GET" && path === "/api/admin/games/daily-picks") {
     return send(res, 200, [
       { gameId: 1, title: "어두운 집", slug: "dark-house", intro: "찾아온 사람을 모두 기억하는 집", introEn: null, sponsored: true, featuredOn: null, showable: true },

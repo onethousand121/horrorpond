@@ -1,4 +1,4 @@
-import { ADMIN_KEY, expect, test } from "./fixtures";
+import { ADMIN_KEY, expect, mockRequests, test } from "./fixtures";
 
 test("쿠키가 없으면 로그인 화면으로", async ({ page }) => {
   await page.goto("/admin");
@@ -81,4 +81,29 @@ test("맞는 키로 로그인 → 게임 목록 → 로그아웃", async ({ page
   await expect(page).toHaveURL("/admin/login");
   await page.goto("/admin");
   await expect(page).toHaveURL("/admin/login");
+});
+
+test("조사 결과 반영은 고정 순서를 결과 순서로 정한다", async ({ page, request }) => {
+  await page.goto("/admin/login");
+  await page.getByPlaceholder("ADMIN_API_KEY").fill(ADMIN_KEY);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).toHaveURL("/admin");
+
+  await page.goto("/admin/trending");
+  const research = {
+    researched_at: "2026-12-07",
+    games: [
+      { title: "Dark House", steam_url: "https://store.steampowered.com/app/1001/", itch_url: null, why: "1위", reference_video: null, confidence: "high" },
+      { title: "Lighthouse Keeper", steam_url: "https://store.steampowered.com/app/1006/", itch_url: null, why: "2위", reference_video: null, confidence: "high" },
+    ],
+    review_queue: [],
+    warnings: [],
+  };
+  await page.locator('textarea[name="json"]').fill("```json\n" + JSON.stringify(research) + "\n```");
+  await page.getByRole("button", { name: "반영하기" }).click();
+  await expect(page.getByText("고정 순서를 결과 순서(1~2위)로 정했어요")).toBeVisible({ timeout: 30_000 });
+
+  const saved = (await mockRequests(request, "/api/admin/games/trending-pins/order")).filter((r) => r.method === "PUT");
+  // 다른 테스트의 순서 저장([6, 1])과 섞이지 않게, 이 테스트가 보낸 순서가 있는지만 본다
+  expect(saved.map((r) => r.body)).toContainEqual({ gameIds: [1, 6] });
 });

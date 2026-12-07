@@ -8,6 +8,8 @@ export interface MockRequest {
   method: string;
   path: string;
   query: Record<string, string>;
+  /** 일부 요청만 남긴다 (예: 고정 순서 저장) */
+  body?: unknown;
 }
 
 export async function mockRequests(request: APIRequestContext, path: string): Promise<MockRequest[]> {
