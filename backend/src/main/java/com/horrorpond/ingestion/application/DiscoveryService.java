@@ -1,5 +1,8 @@
 package com.horrorpond.ingestion.application;
 
+import com.horrorpond.ingestion.client.IngestionProperties;
+import com.horrorpond.ingestion.client.Sleeper;
+import com.horrorpond.ingestion.client.SteamRateLimitedException;
 import com.horrorpond.ingestion.client.SteamSearchList;
 import com.horrorpond.ingestion.client.SteamSpyClient;
 import com.horrorpond.ingestion.client.SteamStoreClient;
@@ -46,6 +49,8 @@ public class DiscoveryService {
     private final SteamAppSeedRepository seedRepository;
     private final DiscoveryWriter writer;
     private final IngestionJobRecorder jobRecorder;
+    private final IngestionProperties properties;
+    private final Sleeper sleeper;
 
     public Long run(TriggerType trigger) {
         Long jobId = jobRecorder.start(JobType.DISCOVERY, trigger);
@@ -100,7 +105,7 @@ public class DiscoveryService {
         for (int start = 0; start < limit; start += SEARCH_PAGE_SIZE) {
             List<Integer> page;
             try {
-                page = storeClient.fetchHorrorSearchPage(list, start, SEARCH_PAGE_SIZE);
+                page = fetchPageWaitingOnRateLimit(list, start);
             } catch (RuntimeException e) {
                 if (appids.isEmpty()) {
                     throw e; // 첫 페이지부터 실패하면 그 목록의 실패로 기록한다
@@ -115,5 +120,26 @@ public class DiscoveryService {
             }
         }
         return appids;
+    }
+
+    /**
+     * 429/403을 받으면 다른 단계처럼 rate-limit-wait(60s)만큼 쉬고 같은 페이지를 다시 받는다.
+     * max-consecutive-rate-limits번 연속이면 포기하고 예외를 그대로 던진다.
+     */
+    private List<Integer> fetchPageWaitingOnRateLimit(SteamSearchList list, int start) {
+        int rateLimits = 0;
+        while (true) {
+            try {
+                return storeClient.fetchHorrorSearchPage(list, start, SEARCH_PAGE_SIZE);
+            } catch (SteamRateLimitedException e) {
+                rateLimits++;
+                if (rateLimits >= properties.maxConsecutiveRateLimits()) {
+                    throw e;
+                }
+                log.warn("Steam search {} rate limited at start={} (status={}), waiting {}", list, start,
+                        e.getStatusCode(), properties.rateLimitWait());
+                sleeper.sleep(properties.rateLimitWait());
+            }
+        }
     }
 }
